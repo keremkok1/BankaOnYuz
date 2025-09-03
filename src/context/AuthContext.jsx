@@ -2,57 +2,38 @@ import { createContext, useState } from "react";
 
 export const AuthContext = createContext();
 
-const Users = [
-    {
-        username: "kerem",
-        password: "1",
-        balance: 0,
-    },
-
-    {
-        username: "eren",
-        password: "2",
-        balance: 0,
-    },
-];
-
 export const AuthProvider = ({ children }) => {
-
     const [user, setUser] = useState(null);
     const [balance, setBalance] = useState(0);
 
+    const login = async (username, password) => {
 
-    const login = (username, password) => {
-        const found = Users.find(
-            (u) => u.username === username && u.password === password
-        );
+        try {
+            const response = await fetch("https://localhost:7233/api/User/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password }),
+            });
 
-        if (found) {
-            setUser({ username: found.username });
-            setBalance(found.balance);
+            if (!response.ok)
+                return false;
 
+            const data = await response.json();
+            setUser(data);
+            setBalance(data.balance);
             return true;
+        } catch {
+            return false;
         }
-
-        return false;
     };
 
     const logout = () => {
         setUser(null);
         setBalance(0);
-
     };
 
     return (
-        <AuthContext.Provider
-            value={{
-                user,
-                balance,
-                setBalance,
-                login,
-                logout,
-            }}
-        >
+        <AuthContext.Provider value={{ user, balance, setBalance, login, logout }}>
             {children}
         </AuthContext.Provider>
     );

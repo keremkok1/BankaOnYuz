@@ -8,10 +8,15 @@ export default function Login() {
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
 
-    const handleLogin = () => {
-        const success = login(username, password);
+    const handleLogin = async () => {
+
+        const success = await login(username, password);
+        console.log("Login result:", success);
+
         if (success === false) {
-            setError(" Kullanıcı adı veya şifre yanlış");
+            setError("Kullanıcı adı veya şifre yanlış");
+        } else {
+            setError("");
         }
     };
 
